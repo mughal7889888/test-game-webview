@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1210">
+  <meta name="description" content="Drive a 4x4 through a rain-soaked Himalayan gorge. A real-time 3D off-road simulator in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f0660f'/%3E%3Cpath d='M4 24 13 8l5 8 3-4 7 12z' fill='%23fff'/%3E%3C/svg%3E">
+  <title>HIMALAYAN OFFROAD</title>
+</head>
+<body data-screen="loading">
+  <canvas id="view" aria-label="3D game view"></canvas>
+
+  <section class="s-loading s-title title" aria-label="Title">
+    <div class="title-block">
+      <h1><span>HIMALAYAN</span><span>OFFROAD</span></h1>
+      <p class="tag">AN UNFORGETTABLE WILDERNESS ADVENTURE</p>
+      <div class="s-loading loader">
+        <div class="track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
+        <span id="load-label">Starting up</span>
+      </div>
+      <button class="s-title primary" data-tap="continue">CONTINUE ADVENTURE</button>
+    </div>
+  </section>
+
+  <section class="s-intro" aria-label="Introduction">
+    <i class="letterbox top"></i><i class="letterbox bottom"></i>
+    <button class="skip" data-tap="skip">Skip intro</button>
+  </section>
+
+  <section class="s-drive hud" aria-label="Driving">
+    <div class="cluster"><b id="speed">0</b><span>km/h</span><em id="gear">N</em><div class="rpm"><i id="rpm"></i></div></div>
+    <nav class="tools">
+      <button data-tap="camera" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+      <button data-tap="lights" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M10 6c5 0 8 2 8 6s-3 6-8 6c-1.5-4-1.5-8 0-12zM2 8l5 1M2 12h5M2 16l5-1"/></svg></button>
+      <button data-tap="reset" aria-label="Return to trail"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.5-5.4M4 4v5h5"/></svg></button>
+      <button data-tap="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    </nav>
+    <div class="pad pad-left">
+      <button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button data-hold="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pad pad-right">
+      <button class="small" data-hold="handbrake" aria-label="Handbrake">HAND<br>BRAKE</button>
+      <button class="small" data-hold="reverse" aria-label="Reverse">REV</button>
+      <button class="pedal" data-hold="brake" aria-label="Brake">BRAKE</button>
+      <button class="pedal gas" data-hold="throttle" aria-label="Accelerate">GAS</button>
+    </div>
+    <dl class="keys">
+      <div><dt>W A S D</dt><dd>Drive and steer</dd></div><div><dt>Space</dt><dd>Handbrake</dd></div><div><dt>C</dt><dd>Camera</dd></div>
+      <div><dt>L</dt><dd>Headlights</dd></div><div><dt>R</dt><dd>Return to trail</dd></div><div><dt>Esc</dt><dd>Pause</dd></div>
+    </dl>
+  </section>
+
+  <section class="s-pause panel" aria-label="Paused">
+    <div class="sheet">
+      <h2>Paused</h2>
+      <button class="primary" data-tap="resume">RESUME</button>
+      <button data-tap="restart">Restart from trailhead</button>
+      <button data-tap="quit">Quit to title</button>
+      <label>Sound <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+      <label>Graphics <select id="quality"></select></label>
+      <p class="note">Changing graphics reloads the game.</p>
+    </div>
+  </section>
+
+  <section class="s-error panel" role="alert">
+    <div class="sheet"><h2>The trail is blocked</h2><p id="error-text"></p><button id="reload" class="primary">RELOAD</button></div>
+  </section>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
