@@ -108,7 +108,13 @@ export class Game {
     I.bind(document);
     ui.settings({
       quality: this.quality, volume: audio.volume,
-      onQuality: (q) => { saveQuality(q); location.href = location.pathname; },
+      onQuality: (q) => {
+        saveQuality(q);
+        const u = new URL(location.href);
+        if (!u.searchParams.has('quality')) { location.reload(); return; }   // reload keeps embedded pages working
+        u.searchParams.delete('quality');
+        location.replace(u);
+      },
       onVolume: (v) => audio.setVolume(v),
     });
     document.addEventListener('visibilitychange', () => {
