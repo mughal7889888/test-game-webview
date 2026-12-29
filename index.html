@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#0d1210">
   <meta name="description" content="Drive a 4x4 through a rain-soaked Himalayan gorge. A real-time 3D off-road simulator in your browser.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f0660f'/%3E%3Cpath d='M4 24 13 8l5 8 3-4 7 12z' fill='%23fff'/%3E%3C/svg%3E">
-  <title>HIMALAYAN OFFROAD</title>
-  <meta name="claude:search" content="A 3D off-road driving game. Drive an orange 4x4 SUV along a muddy, rainy mountain jungle trail past a waterfall, over a wooden bridge and through a river, with touch or keyboard controls. Opens with an eagle flying from the ocean to a gorge. Also: jeep game, car driving simulator.">
+  <title>WILDROAM</title>
+  <meta name="claude:search" content="A 3D off-road driving game. Drive an orange 4x4 SUV along a muddy, rainy mountain jungle trail past a waterfall, over a wooden bridge and through a river, with touch or keyboard controls. Opens with an eagle flying from the ocean to a gorge. Has an interactive map with a destination marker. Also: Wildroam, Himalayan Offroad, jeep game, car driving simulator.">
 </head>
 <body data-screen="loading">
   <canvas id="view" aria-label="3D game view"></canvas>
 
   <section class="s-loading s-title title" aria-label="Title">
     <div class="title-block">
-      <h1><span>HIMALAYAN</span><span>OFFROAD</span></h1>
+      <h1><span>WILD</span><span>ROAM</span></h1>
       <p class="tag">AN UNFORGETTABLE WILDERNESS ADVENTURE</p>
       <div class="s-loading loader">
         <div class="track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-bar"></i></div>
@@ -35,8 +35,12 @@
       <button data-tap="camera" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
       <button data-tap="lights" aria-label="Headlights"><svg viewBox="0 0 24 24"><path d="M10 6c5 0 8 2 8 6s-3 6-8 6c-1.5-4-1.5-8 0-12zM2 8l5 1M2 12h5M2 16l5-1"/></svg></button>
       <button data-tap="reset" aria-label="Return to trail"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.5-5.4M4 4v5h5"/></svg></button>
+      <button data-tap="map" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+      <button data-tap="music" data-toggle="music" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+      <button data-tap="sound" data-toggle="sound" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="M3 3l18 18"/></svg></button>
       <button data-tap="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     </nav>
+    <div class="nav" hidden><svg viewBox="0 0 24 24"><path d="M12 3l7 17-7-4-7 4z"/></svg><b id="nav-dist"></b></div>
     <div class="pad pad-left">
       <button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button data-hold="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -49,7 +53,7 @@
     </div>
     <dl class="keys">
       <div><dt>W A S D</dt><dd>Drive and steer</dd></div><div><dt>Space</dt><dd>Handbrake</dd></div><div><dt>C</dt><dd>Camera</dd></div>
-      <div><dt>L</dt><dd>Headlights</dd></div><div><dt>R</dt><dd>Return to trail</dd></div><div><dt>Esc</dt><dd>Pause</dd></div>
+      <div><dt>M</dt><dd>Map</dd></div><div><dt>L</dt><dd>Headlights</dd></div><div><dt>N, B</dt><dd>Sound, music</dd></div><div><dt>R</dt><dd>Return to trail</dd></div><div><dt>Esc</dt><dd>Pause</dd></div>
     </dl>
   </section>
 
@@ -59,10 +63,16 @@
       <button class="primary" data-tap="resume">RESUME</button>
       <button data-tap="restart">Restart from trailhead</button>
       <button data-tap="quit">Quit to title</button>
-      <label>Sound <input id="volume" type="range" min="0" max="1" step="0.05"></label>
-      <label>Graphics <select id="quality"></select></label>
-      <p class="note">Changing graphics reloads the game.</p>
+      <button data-tap="sound" data-toggle="sound" class="switch">Sound effects <span></span></button>
+      <button data-tap="music" data-toggle="music" class="switch">Music <span></span></button>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
     </div>
+  </section>
+
+  <section class="s-map mapview" aria-label="Map">
+    <canvas id="map" aria-label="Map of the valley. Tap to set a destination."></canvas>
+    <div class="map-bar"><button class="primary" data-tap="map">CLOSE MAP</button><button data-tap="unmark" id="unmark" hidden>Clear destination</button><p id="map-note">Tap the map to set a destination.</p></div>
+    <div class="map-zoom"><button data-tap="zoomin" aria-label="Zoom in">+</button><button data-tap="zoomout" aria-label="Zoom out">&minus;</button></div>
   </section>
 
   <section class="s-error panel" role="alert">

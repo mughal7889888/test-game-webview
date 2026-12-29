@@ -172,7 +172,8 @@ export class TerrainData {
         seen[k] = 1;
         const x = i * cell - half, z = j * cell - half;
         const t = this.nearestTrail(x, z);
-        if (!t || t.bridge) continue;
+        if (!t) continue;
+        if (t.bridge) { H[k] = Math.min(H[k], this.deckY - 0.45 + Math.max(0, t.dist - 3.4) * 0.7); continue; }      // keep the banks out of the deck
         const w = 1 - smoothstep(TRAIL_HALF_WIDTH + 0.9, 13, t.dist);
         const bumps = noise2(x * 0.32, z * 0.32) * 0.13 + noise2(x * 0.11, z * 0.11) * 0.16;
         const nearBridge = Math.abs(z - BRIDGE.z) < 9 && x > BRIDGE.x0 - 9 && x < BRIDGE.x1 + 9;
@@ -229,13 +230,13 @@ export class TerrainData {
   /** What a tyre is touching: used for grip, audio and particles. */
   surfaceAt(x, z, y) {
     const t = this.nearestTrail(x, z);
-    if (t?.bridge && Math.abs(y - this.deckY) < 1.5) return { type: 'wood', grip: 1.0, wet: 0.2 };
+    if (t?.bridge && Math.abs(y - this.deckY) < 1.5) return { type: 'wood', grip: 0.9, wet: 0.2, roll: 0.015 };
     const depth = this.waterAt(x, z) - y;
-    if (depth > 0.02) return { type: 'water', grip: 0.78, wet: 1, depth };
+    if (depth > 0.02) return { type: 'water', grip: 0.66, wet: 1, depth, roll: 0.05 };
     if (t && t.dist < TRAIL_HALF_WIDTH + 1.2) {
       const p = this.puddleAt(x, z, t);
-      return p > 0.4 ? { type: 'puddle', grip: 0.7, wet: 1 } : { type: 'mud', grip: 0.86, wet: 0.5 };
+      return p > 0.4 ? { type: 'puddle', grip: 0.52, wet: 1, roll: 0.085 } : { type: 'mud', grip: 0.68, wet: 0.5, roll: 0.055 };
     }
-    return this.normalAt(x, z).y < 0.74 ? { type: 'rock', grip: 0.95, wet: 0.2 } : { type: 'ground', grip: 0.8, wet: 0.3 };
+    return this.normalAt(x, z).y < 0.74 ? { type: 'rock', grip: 0.95, wet: 0.2, roll: 0.02 } : { type: 'ground', grip: 0.78, wet: 0.3, roll: 0.04 };
   }
 }

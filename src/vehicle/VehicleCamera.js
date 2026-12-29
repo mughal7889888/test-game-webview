@@ -10,8 +10,8 @@ export const CAMERA_MODES = [
 
 /** Third-person follow camera with spring lag and ground avoidance, plus hood and cockpit views. */
 export class VehicleCamera {
-  constructor(camera, view, data) {
-    this.camera = camera; this.view = view; this.data = data;
+  constructor(camera, view, data, physics) {
+    this.physics = physics; this.camera = camera; this.view = view; this.data = data;
     this.mode = 0;
     this.yaw = 0; this.pos = new THREE.Vector3(); this.target = new THREE.Vector3();
     this.shake = 0;
@@ -21,6 +21,9 @@ export class VehicleCamera {
 
   get current() { return CAMERA_MODES[this.mode]; }
   next() { this.mode = (this.mode + 1) % CAMERA_MODES.length; this.snap(); return this.current; }
+
+  /** Knock the camera; k is 0..1. */
+  jolt(k) { this.shake = Math.max(this.shake, k); }
 
   heading() {
     const f = this._f.set(0, 0, 1).applyQuaternion(this.view.quat);
@@ -33,6 +36,16 @@ export class VehicleCamera {
     outTarget.set(p.x + Math.sin(yaw) * 1.6, p.y + m.look, p.z + Math.cos(yaw) * 1.6);
     outPos.set(p.x - Math.sin(yaw) * D, p.y + m.height, p.z - Math.cos(yaw) * D);
     outPos.y = Math.max(outPos.y, this.data.heightAt(outPos.x, outPos.z) + 0.9);
+  }
+
+  /** Pull the camera in when a trunk or boulder stands between it and the car. */
+  #avoid(dt) {
+    const c = this.camera.position, o = this._f.copy(this.view.pos); o.y += 1.7;
+    const d = this._p.copy(c).sub(o), L = d.length();
+    d.divideScalar(L);
+    const hit = this.physics.castScenery(o, d, L + 0.4), want = hit === null ? 1 : Math.max(0.32, (hit - 0.4) / L);
+    this.pull = want < (this.pull ?? 1) ? want : (this.pull ?? 1) + (want - (this.pull ?? 1)) * damp(2.2, dt);
+    c.copy(o).addScaledVector(d, L * this.pull);
   }
 
   snap() {
@@ -58,10 +71,17 @@ export class VehicleCamera {
       this.pos.y += (this._p.y - this.pos.y) * damp(4.5, dt);
       this.target.lerp(ty, damp(13, dt));
       cam.position.copy(this.pos);
+      this.#avoid(dt);
       cam.position.y = Math.max(cam.position.y, this.data.heightAt(cam.position.x, cam.position.z) + 0.55);
       cam.up.set(0, 1, 0);
       cam.lookAt(this.target);
     }
+    // engine and terrain vibration, plus decaying collision shake
+    this.t = (this.t ?? 0) + dt;
+    this.shake *= Math.exp(-5 * dt);
+    const s = this.shake * 0.26 + clamp(Math.abs(speed) / 30) * (m.local ? 0.004 : 0.010), T = this.t;
+    cam.position.x += Math.sin(T * 47) * s * 0.7; cam.position.y += Math.sin(T * 61 + 1) * s; cam.position.z += Math.sin(T * 53 + 2) * s * 0.7;
+    cam.rotateZ(Math.sin(T * 39) * this.shake * 0.03);
     const fov = m.fov + clamp(Math.abs(speed) / 20) * 9;
     if (Math.abs(cam.fov - fov) > 0.02) { cam.fov += (fov - cam.fov) * damp(4, dt); cam.updateProjectionMatrix(); }
   }

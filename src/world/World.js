@@ -7,6 +7,7 @@ import { Vegetation } from './Vegetation.js';
 import { createBridge } from './Bridge.js';
 import { createRain } from './Rain.js';
 import { Particles } from './Particles.js';
+import { Beacon } from './Beacon.js';
 
 /** Assembles the connected environment and updates it each frame. */
 export class World {
@@ -22,9 +23,10 @@ export class World {
     await onProgress(0.7, 'Growing the jungle');
     w.vegetation = new Vegetation(engine, w.data, assets);
     await onProgress(0.95, 'Calling the rain');
-    w.particles = new Particles(engine.q.name === 'low' ? 240 : 480);
+    w.particles = new Particles(480);
     w.rain = createRain(engine.q);
-    engine.scene.add(w.terrain.group, w.water.group, w.vegetation.group, createBridge(w.data, assets), w.rain, w.particles.mesh);
+    w.beacon = new Beacon(w.data);
+    engine.scene.add(w.beacon.mesh, w.terrain.group, w.water.group, w.vegetation.group, createBridge(w.data, assets), w.rain, w.particles.mesh);
     w.focus = new THREE.Vector3();
     return w;
   }

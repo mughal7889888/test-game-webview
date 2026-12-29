@@ -178,7 +178,7 @@ export class VehicleView {
     this.spots.forEach((l) => { l.intensity = l.userData.i * this.head; });
     this.beam.uniforms.uI.value = this.head;
     this.beams.forEach((b) => { b.visible = this.head > 0.02; });
-    this.brakeLight.intensity = this.head * 1.0 + this.brakeLevel * 14;
+    this.brakeLight.intensity = this.head * 0.4 + this.brakeLevel * 5;
     this.#spray(dt);
   }
 

@@ -14,7 +14,7 @@ button { cursor: pointer; }
 /* screens: an element with .s-x shows only while body[data-screen=x] */
 [class*='s-'] { visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; }
 [data-screen='loading'] .s-loading, [data-screen='title'] .s-title, [data-screen='intro'] .s-intro,
-[data-screen='drive'] .s-drive, [data-screen='pause'] .s-pause, [data-screen='error'] .s-error { visibility: visible; opacity: 1; }
+[data-screen='drive'] .s-drive, [data-screen='pause'] .s-pause, [data-screen='map'] .s-map, [data-screen='error'] .s-error { visibility: visible; opacity: 1; }
 [data-screen='loading'] #view { visibility: hidden; }
 
 /* title */
@@ -47,8 +47,18 @@ h1 span + span { color: var(--paint-hi); }
 .cluster span { grid-row: 2; grid-column: 2; line-height: 1; }
 .rpm { grid-column: 1 / 3; height: 5px; margin-top: 14px; background: rgb(241 239 230 / .22); }
 .rpm i { transition: none; }
-.tools { position: absolute; top: var(--safe-t); right: var(--safe-r); display: flex; gap: 8px; }
+.tools { position: absolute; top: var(--safe-t); right: var(--safe-r); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .tools button { width: 48px; height: 48px; padding: 11px; background: rgb(10 15 12 / .46); border: 1px solid var(--line); border-radius: 50%; }
+.tools button.is-down { background: var(--paint); color: #160a02; }
+.off { visibility: hidden; } [aria-pressed='false'] .off { visibility: visible; } .tools [aria-pressed='false'] { color: rgb(241 239 230 / .55); }
+.switch { display: flex; justify-content: space-between; align-items: center; padding: 0 14px; } .switch span::after { content: 'On'; color: var(--paint-hi); } .switch[aria-pressed='false'] span::after { content: 'Off'; color: inherit; opacity: .7; }
+.nav { position: absolute; top: calc(var(--safe-t) + 4px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
+.nav[hidden] { display: none; } .nav svg { width: 30px; height: 30px; fill: var(--paint); stroke: #160a02; stroke-width: 1; } .nav b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.mapview { background: #1b241d; } #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.map-bar { position: absolute; left: var(--safe-l); bottom: var(--safe-b); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; right: 90px; pointer-events: none; }
+.map-bar button { pointer-events: auto; } .map-bar p { margin: 0; padding: 10px 14px; background: rgb(10 15 12 / .8); border-radius: 3px; }
+.map-bar button:not(.primary), .map-zoom button { min-height: 48px; padding: 0 18px; background: rgb(10 15 12 / .8); border: 1px solid var(--line); border-radius: 3px; font-weight: 600; }
+.map-zoom { position: absolute; right: var(--safe-r); bottom: var(--safe-b); display: grid; gap: 8px; } .map-zoom button { width: 52px; height: 52px; font-size: 28px; padding: 0; }
 .tools button:hover { background: rgb(10 15 12 / .8); }
 svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .keys { position: absolute; left: var(--safe-l); bottom: var(--safe-b); margin: 0; opacity: 0; transition: opacity .6s; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
@@ -81,6 +91,6 @@ svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColo
 
 @media (max-height: 460px) { .sheet { width: min(620px, 92vw); grid-template-columns: 1fr 1fr; } .sheet h2, .sheet .note { grid-column: 1 / 3; } .sheet .primary { padding: 10px; } }
 @media (orientation: portrait) and (max-width: 600px) {
-  .pad { gap: 8px; } .pad-right { flex-wrap: wrap; justify-content: flex-end; width: 150px; } .pad-left button { width: 68px; height: 68px; }
+  .tools { width: 230px; } .nav { top: calc(var(--safe-t) + 116px); } .pad { gap: 8px; } .pad-right { flex-wrap: wrap; justify-content: flex-end; width: 150px; } .pad-left button { width: 68px; height: 68px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }

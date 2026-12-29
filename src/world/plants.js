@@ -108,7 +108,7 @@ function bamboo(seed) {
   const r = rng(seed), w = new Builder(), l = new Builder(), n = 13;
   for (let i = 0; i < n; i++) {
     const a = r() * 6.283, q = 0.25 + Math.sqrt(r()) * 1.15, H = 8.5 + r() * 5, b = V(Math.cos(a) * q, -0.3, Math.sin(a) * q);
-    const lean = 0.05 + r() * 0.10, rad = 0.045 + r() * 0.022, pts = [], K = 9;
+    const lean = 0.05 + r() * 0.10, rad = 0.045 + r() * 0.022, pts = [], K = 6;
     const at = (t) => V(b.x + Math.cos(a) * (lean * H * t + 2.6 * t ** 3), b.y + H * t - 0.9 * t ** 4, b.z + Math.sin(a) * (lean * H * t + 2.6 * t ** 3));
     for (let k = 0; k <= K; k++) {
       const t = k / K, p = at(t);
@@ -116,7 +116,7 @@ function bamboo(seed) {
       pts.push({ p, r: rad * (1 - t * 0.72) * 1.16, sway: t * t * 1.1, shade: 0.72 });
       if (k < K) pts.push({ p: p.clone().lerp(at((k + 1) / K), 0.07), r: rad * (1 - t * 0.72), sway: t * t * 1.1, shade: 1.15 }, { p: p.clone().lerp(at((k + 1) / K), 0.95), r: rad * (1 - t * 0.74), sway: ((k + 0.9) / K) ** 2 * 1.1, shade: 1 });
     }
-    w.tube(pts, 6, 0.2);
+    w.tube(pts, 4, 0.2);
     for (let k = 0; k < 12; k++) {
       const t = 0.32 + 0.68 * ((k + r()) / 12), p = at(Math.min(1, t)), y = r() * 6.283, L = 1.5 + r() * 0.9;
       l.card(CELL.bamboo, p, dirOf(y, 0.35 - r() * 0.7), dirOf(y + 1.57, (r() - 0.5) * 0.9), L, L * 0.8, { sway: [t * t, t * t + 0.6], shade: [0.7, 1.12], bend: 0.18, center: V(b.x, H * 0.45, b.z) });

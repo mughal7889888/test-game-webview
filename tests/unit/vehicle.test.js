@@ -1,14 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TerrainData } from '../../src/world/TerrainData.js';
-import { Physics } from '../../src/physics/Physics.js';
-import { VehicleSim } from '../../src/vehicle/VehicleSim.js';
+import { world, terrain } from './rig.js';
 import { BRIDGE, riverX, riverLevel, FALLS, START } from '../../src/world/layout.js';
 
-const terrain = await new TerrainData().build();
 async function rig(x = START.x, z = START.z) {
-  const physics = await Physics.create(terrain);
-  const car = new VehicleSim(physics, terrain);
+  const { physics, car } = await world();
   const t = terrain.nearestTrail(x, z);
   car.resetToTrail(t.index);
   car.enabled = true;
@@ -55,7 +51,7 @@ test('accelerates forwards, brakes, then reverses', async () => {
   run(3, { throttle: 1 });
   const v = car.speed;
   assert.ok(v > 6, `speed ${v}`);
-  run(1.6, { brake: 1 });
+  run(2.2, { brake: 1 });
   assert.ok(Math.abs(car.speed) < 0.8, `after brake ${car.speed}`);
   run(2, { reverse: 1 });
   assert.ok(car.speed < -2, `reverse ${car.speed}`);

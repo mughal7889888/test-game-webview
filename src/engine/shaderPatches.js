@@ -6,6 +6,8 @@ export const shared = {
   uRain: { value: 0 },
   uWind: { value: 1 },
   uEye: { value: new THREE.Vector3() },
+  uCar: { value: new THREE.Vector3(1e6, 0, 0) },      // plants bend away from here
+  uReach: { value: 1 },                               // adaptive scale on full-detail plant distance
 };
 
 export const SUN_DIR = new THREE.Vector3(-0.52, 0.50, 0.62).normalize();

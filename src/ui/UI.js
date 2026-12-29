@@ -1,4 +1,4 @@
-import { TIERS, isTouch } from '../engine/Quality.js';
+import { isTouch } from '../engine/Quality.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -10,7 +10,7 @@ export class UI {
     addEventListener('pointerdown', (e) => {               // hybrid laptops: follow the device in use
       if (e.pointerType === 'touch' && !this.touch) { this.touch = true; document.body.classList.add('touch'); }
     });
-    this.el = { bar: $('#load-bar'), load: $('#load-label'), speed: $('#speed'), gear: $('#gear'), rpm: $('#rpm'), toast: $('#toast') };
+    this.el = { bar: $('#load-bar'), load: $('#load-label'), speed: $('#speed'), gear: $('#gear'), rpm: $('#rpm'), toast: $('#toast'), nav: $('.nav'), navDist: $('#nav-dist') };
     this.last = {};
   }
 
@@ -29,6 +29,18 @@ export class UI {
     if (r !== this.last.r) this.el.rpm.style.transform = `scaleX(${(this.last.r = r)})`;
   }
 
+  /** Arrow and distance to the marked destination; angle 0 points straight ahead. */
+  navigate(angle, metres) {
+    const on = metres !== null;
+    if (this.el.nav.hidden === on) this.el.nav.hidden = !on;
+    if (!on) return;
+    this.el.nav.firstElementChild.style.transform = `rotate(${angle.toFixed(2)}rad)`;
+    const t = `${Math.round(metres)} m`;
+    if (t !== this.last.nav) this.el.navDist.textContent = this.last.nav = t;
+  }
+
+  toggle(name, on) { for (const b of document.querySelectorAll(`[data-toggle=${name}]`)) b.setAttribute('aria-pressed', on); }
+
   toast(text, ms = 1800) {
     this.el.toast.textContent = text;
     this.el.toast.classList.add('is-on');
@@ -42,15 +54,10 @@ export class UI {
     this._h = setTimeout(() => document.body.classList.remove('hints'), 9000);
   }
 
-  settings({ quality, volume, onQuality, onVolume }) {
-    const s = $('#quality');
-    s.append(new Option(`Auto (${TIERS[quality.name].label})`, 'auto'), ...Object.entries(TIERS).map(([k, t]) => new Option(t.label, k)));
-    s.value = quality.auto ? 'auto' : quality.name;
-    s.onchange = () => onQuality(s.value);
+  settings({ volume, onVolume }) {
     const v = $('#volume');
     v.value = volume;
     v.oninput = () => onVolume(+v.value);
-    this.volumeInput = v;
   }
 
   error(err) {

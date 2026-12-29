@@ -1,6 +1,6 @@
 {
-  "name": "himalayan-offroad",
-  "version": "0.1.0",
+  "name": "wildroam",
+  "version": "0.2.0",
   "private": true,
   "description": "HIMALAYAN OFFROAD - browser-based 3D off-road driving simulator",
   "type": "module",

@@ -104,3 +104,28 @@ export const gorgeImpulse = (ctx) => {
   for (let c = 0; c < 2; c++) { const r = rng(20 + c), d = b.getChannelData(c); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / d.length; l += ((r() * 2 - 1) - l) * 0.35; d[i] = l * (1 - t) ** 3.2; } }
   return b;
 };
+
+/** Collision: a chassis thud with ringing sheet metal (metal = 1), or a dull knock for stones and landings (0). */
+export const crash = (ctx, metal) => buffer(ctx, metal ? 1.1 : 0.4, (d, sr) => {
+  const r = rng(31 + metal), modes = [[58, 9, 1], [92, 13, 0.7], [310, 16, 0.32 * metal], [742, 13, 0.24 * metal], [1190, 17, 0.17 * metal], [2130, 22, 0.12 * metal], [3370, 26, 0.07 * metal]];
+  let lp = 0;
+  for (let i = 0; i < d.length; i++) {
+    const t = i / sr;
+    let s = 0;
+    for (const [f, k, a] of modes) s += Math.sin(6.2832 * f * t * (1 - 0.12 * t)) * Math.exp(-k * t) * a;
+    lp += ((r() * 2 - 1) - lp) * (0.16 + 0.5 * metal * Math.exp(-9 * t));
+    s += lp * (Math.exp(-22 * t) * 1.3 + metal * 0.35 * Math.exp(-6 * t) * (r() < 0.12 ? 1 : 0.35));
+    d[i] = Math.tanh(s * 1.4) * Math.min(1, (d.length - i) / 900);
+  }
+  normalise(d);
+});
+
+/** Loop of tiny stone clicks for tyres on gravel and hard ground. */
+export const crackle = (ctx) => buffer(ctx, 2.2, (d, sr) => {
+  const r = rng(77), n = d.length;
+  for (let k = 0; k < 620; k++) {
+    const at = Math.floor(r() * n), a = r() ** 3, f = 1400 + r() * 4200, len = Math.floor(sr * (0.002 + r() * 0.007));
+    for (let i = 0; i < len; i++) d[(at + i) % n] += Math.sin((6.2832 * f * i) / sr) * Math.exp((-5 * i) / len) * a;
+  }
+  normalise(d);
+});

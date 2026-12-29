@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SUN_DIR } from './shaderPatches.js';
+import { AmbientOcclusionPass } from './AmbientOcclusionPass.js';
 
 const GradeShader = {
   uniforms: {
@@ -48,13 +49,14 @@ const GradeShader = {
 export class PostFX {
   constructor(renderer, q) {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-    const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: q.msaa });
+    const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: q.msaa, depthTexture: new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType) });
     this.composer = new EffectComposer(renderer, target);
     this.renderPass = new RenderPass(null, null);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.24, 0.6, 1.6);
     this.grade = new ShaderPass(GradeShader);
     if (q.godRays) this.grade.material.defines.GOD_RAYS = 1;
     this.composer.addPass(this.renderPass);
+    if (q.ao) this.composer.addPass((this.ao = new AmbientOcclusionPass()));
     this.composer.addPass(this.bloom);
     this.composer.addPass(this.grade);
     this._v = new THREE.Vector3();
@@ -70,6 +72,7 @@ export class PostFX {
   render(scene, camera, time, look) {
     this.renderPass.scene = scene;
     this.renderPass.camera = camera;
+    if (this.ao) this.ao.camera = camera;
     const u = this.grade.uniforms;
     u.uTime.value = time % 100;
     u.uExposure.value = look.exposure;

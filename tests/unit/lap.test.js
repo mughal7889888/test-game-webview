@@ -1,14 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TerrainData } from '../../src/world/TerrainData.js';
-import { Physics } from '../../src/physics/Physics.js';
-import { VehicleSim } from '../../src/vehicle/VehicleSim.js';
+import { world, terrain } from './rig.js';
 import { START } from '../../src/world/layout.js';
 
 test('a simple autopilot can drive a full lap: bridge, forest, ford and climb', async () => {
-  const terrain = await new TerrainData().build();
-  const physics = await Physics.create(terrain);
-  const car = new VehicleSim(physics, terrain);
+  const { physics, car } = await world();
   const T = terrain.trail, n = T.length;
   let idx = terrain.nearestTrail(START.x, START.z).index;
   car.resetToTrail(idx);

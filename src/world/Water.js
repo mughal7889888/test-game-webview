@@ -127,7 +127,7 @@ export class Water {
           gW = ( t.rg + t2.rg - 1.0 ) * mix( 0.55, 1.0, pool ) + rainRipples( vP, uTime ) * 0.12 * uRain;
           float depth = vE.x;
           float edge = smoothstep( 0.55, 0.05, depth + ( t2.b - 0.5 ) * 0.4 );
-          gFoam = clamp( edge * 0.55 * smoothstep( 0.25, 0.8, t2.b * 0.6 + t.b * 0.5 ) + smoothstep( 0.80, 1.25, t.b * 0.9 + t2.b * 0.45 ) * 0.55
+          gFoam = clamp( edge * 0.55 * smoothstep( 0.25, 0.8, t2.b * 0.6 + t.b * 0.5 ) + smoothstep( 0.92, 1.30, t.b * 0.9 + t2.b * 0.45 ) * 0.4 * smoothstep( 0.55, 0.8, vnoise( vP * vec2( 0.16, 0.05 ) - vec2( 0.0, uTime * 0.12 ) ) )
                 + pool * smoothstep( 0.95, 0.45, pr / 26.0 + ( 1.0 - t.b ) * 0.55 ), 0.0, 1.0 );
           diffuseColor.rgb = mix( diffuseColor.rgb * mix( vec3( 1.7, 1.5, 1.1 ), vec3( 1.0 ), smoothstep( 0.1, 1.2, depth ) ), vec3( 0.80, 0.86, 0.87 ), gFoam );
           diffuseColor.a = max( smoothstep( -0.05, 0.9, depth ) * 0.90, gFoam ) * smoothstep( -0.12, 0.06, depth );

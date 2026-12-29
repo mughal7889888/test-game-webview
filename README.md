@@ -1,7 +1,7 @@
-# HIMALAYAN OFFROAD
+# WILDROAM
 
 A real-time 3D off-road driving simulator for the browser: Three.js (WebGL 2), Rapier physics, Vite and plain ES modules.
-Milestone 01 is the playable foundation: title screen, in-engine cinematic, one connected 850 m trail and a drivable 4x4.
+Today it has a title screen, an in-engine cinematic, one 768 m jungle valley with an 850 m trail, and a drivable 4x4. See `docs/AUDIT.md` for the open-world plan and `CHANGELOG.md` for what changed.
 
 ## Run it
 
@@ -33,16 +33,18 @@ The build uses relative paths, so `dist/` can be hosted in any folder. Browsers 
 | Steer | A D / Left Right | arrow buttons |
 | Handbrake | Space | HAND BRAKE |
 | Camera (chase, wide, hood, cockpit) | C | camera button |
-| Headlights / return to trail / pause / mute | L / R / Esc / M | top-right buttons (mute: volume in the pause menu) |
+| Headlights / return to trail / pause | L / R / Esc | top-right buttons |
+| Map and destination | M | map button |
+| Sound effects / music on and off | N / B | top-right buttons |
 
-URL options: `?quality=low|medium|high`, `?debug` (exposes `window.__game`).
+URL options: `?debug` (exposes `window.__game`).
 
 ## Architecture
 
 | Folder | Responsibility |
 | --- | --- |
 | `src/Game.js` | Loading order and the scene state machine |
-| `src/engine` | Renderer, adaptive resolution, quality tiers, post-processing, asset loading, shared shader patches |
+| `src/engine` | Renderer, adaptive resolution, device budgets, post-processing, asset loading, shared shader patches |
 | `src/world` | `layout.js` (where things are), `TerrainData.js` (height and surfaces, no rendering), terrain, water, vegetation, bridge, sky, rain, particles |
 | `src/physics` | Rapier world, static colliders, fixed 60 Hz step |
 | `src/vehicle` | Simulation, visuals and cameras, kept separate |
@@ -61,9 +63,10 @@ npm run build && npm run test:e2e     # real clicks, keys and multi-touch in Chr
 
 ## Assets
 
-Everything is original to this project; there are no third-party models, textures or recordings.
+Models, foliage, water and all sounds are original to this project. Ground, rock and bark materials are photo scans from [Poly Haven](https://polyhaven.com/license) (CC0): `brown_mud_03`, `forest_leaves_02`, `forrest_ground_01`, `rock_face_03`, `bark_brown_02`.
 
 - `suv.glb`, `eagle.glb`: `pip install bpy numpy pillow scipy`, then `python tools/blender/build_suv.py` / `build_eagle.py`
-- `textures/*.webp`: `python tools/textures/build_textures.py`
+- `foliage.webp`, `water_n.webp`: `python tools/textures/build_textures.py`
+- mud, litter, grass, rock, bark: `python tools/textures/build_scanned.py <cache-dir>` (run it last; the script above also writes these names)
 - Sound: synthesised at start-up in `src/audio/synth.js`
 - Font: Barlow Condensed (SIL Open Font License) through `@fontsource`

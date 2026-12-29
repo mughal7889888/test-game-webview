@@ -2,7 +2,7 @@ const KEYS = {
   KeyW: 'throttle', ArrowUp: 'throttle', KeyS: 'reverse', ArrowDown: 'reverse',
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'handbrake',
 };
-const ACTIONS = { KeyC: 'camera', KeyR: 'reset', KeyL: 'lights', Escape: 'pause', KeyP: 'pause', KeyM: 'mute' };
+const ACTIONS = { KeyC: 'camera', KeyR: 'reset', KeyL: 'lights', Escape: 'pause', KeyP: 'pause', KeyM: 'map', KeyN: 'sound', KeyB: 'music' };
 
 /** Merges keyboard and on-screen controls into one analogue state. */
 export class Input {
@@ -37,7 +37,23 @@ export class Input {
       for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(t, end);
       el.addEventListener('contextmenu', (e) => e.preventDefault());
     }
-    for (const el of root.querySelectorAll('[data-tap]')) el.addEventListener('click', () => { this.fire(el.dataset.tap); el.blur(); });
+    // Browsers only send "click" for the first finger, so a tap made while a pedal is held would be lost.
+    // Touches are therefore handled on pointerup, and the click that may follow is ignored.
+    for (const el of root.querySelectorAll('[data-tap]')) {
+      let down = null, handled = -1e9;
+      const go = () => { this.fire(el.dataset.tap); el.blur(); };
+      el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { down = e.pointerId; el.classList.add('is-down'); } });
+      el.addEventListener('pointercancel', () => { down = null; el.classList.remove('is-down'); });
+      el.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== down) return;
+        down = null; el.classList.remove('is-down');
+        const r = el.getBoundingClientRect(), pad = 12;
+        if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
+        handled = performance.now();
+        go();
+      });
+      el.addEventListener('click', () => { if (performance.now() - handled > 700) go(); });
+    }
   }
 
   releaseAll() {

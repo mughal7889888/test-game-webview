@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { Engine } from './engine/Engine.js';
 import { Assets } from './engine/Assets.js';
-import { installHeightFog } from './engine/shaderPatches.js';
-import { saveQuality } from './engine/Quality.js';
+import { installHeightFog, shared } from './engine/shaderPatches.js';
+import { MapView } from './ui/MapView.js';
 import { World } from './world/World.js';
 import { START } from './world/layout.js';
 import { Physics } from './physics/Physics.js';
@@ -32,13 +32,15 @@ export class Game {
     this.world = await World.create(this.engine, assets, (p, label) => P(0.40 + p * 0.42, label));
     await P(0.84, 'Checking the suspension');
     this.physics = await Physics.create(this.world.data);
-    this.physics.addObstacles(this.world.vegetation.obstacles);
+    this.physics.setScenery(this.world.vegetation.scenery);
     this.sim = new VehicleSim(this.physics, this.world.data);
     this.sim.engineOn = false;
     this.view = new VehicleView(assets.models.suv, this.sim, this.world, this.quality);
     this.eagle = new Eagle(assets.models.eagle);
     this.engine.scene.add(this.view.root, this.eagle.root);
-    this.vcam = new VehicleCamera(this.engine.camera, this.view, this.world.data);
+    this.vcam = new VehicleCamera(this.engine.camera, this.view, this.world.data, this.physics);
+    this.map = new MapView(this.world.data);
+    this.physics.onImpact((e) => this.scene?.impact?.(e));
     this.scenes = { title: new TitleScene(this), intro: new IntroScene(this), drive: new DriveScene(this) };
     this.#bindControls();
 
@@ -78,6 +80,8 @@ export class Game {
       this.view.update(dt, alpha);
       if (this.vcam.snapNext) { this.vcam.snap(); this.vcam.snapNext = false; }
       this.scene.update(dt);
+      shared.uCar.value.copy(this.view.pos);
+      this.world.vegetation.stones.update(this.engine.camera.position, this.physics.stones.live);
     }
     this._f ??= new THREE.Vector3();
     // follow the car when close, otherwise the point ahead of the camera
@@ -93,8 +97,18 @@ export class Game {
     I.on('camera', driving(() => ui.toast(`${this.vcam.next().label} camera`)));
     I.on('reset', driving(() => this.scenes.drive.reset()));
     I.on('lights', driving(() => { this.view.setHeadlights(!this.view.headlightsOn); ui.toast(this.view.headlightsOn ? 'Headlights on' : 'Headlights off'); }));
-    I.on('mute', () => { const v = audio.volume > 0 ? 0 : 0.8; audio.setVolume(v); ui.volumeInput.value = v; ui.toast(v ? 'Sound on' : 'Sound off'); });
-    I.on('pause', () => { if (this.sceneName === 'drive') this.setPaused(!this.paused); else if (this.sceneName === 'intro') this.go('drive'); });
+    const toggle = (name, label, get, set) => {
+      I.on(name, () => { set(!get()); ui.toggle(name, get()); ui.toast(`${label} ${get() ? 'on' : 'off'}`); });
+      ui.toggle(name, get());
+    };
+    toggle('sound', 'Sound', () => audio.soundOn, (v) => audio.setSound(v));
+    toggle('music', 'Music', () => audio.musicOn, (v) => audio.setMusic(v));
+    I.on('map', () => { if (this.sceneName !== 'drive') return; if (this.map.open) this.closeMap(); else if (!this.paused) this.openMap(); });
+    I.on('zoomin', () => this.map.zoom(1.5));
+    I.on('zoomout', () => this.map.zoom(1 / 1.5));
+    I.on('unmark', () => this.map.setTarget(null));
+    this.map.onTarget = (t) => this.world.beacon.place(t);
+    I.on('pause', () => { if (this.map.open) this.closeMap(); else if (this.sceneName === 'drive') this.setPaused(!this.paused); else if (this.sceneName === 'intro') this.go('drive'); });
     I.on('continue', async () => {
       if (this.sceneName !== 'title') return;
       this.go('intro');
@@ -106,20 +120,23 @@ export class Game {
     I.on('restart', () => { this.setPaused(false); this.scene.exit(); this.parkVehicle(); this.scene.enter(); });
     I.on('quit', () => { this.setPaused(false); this.go('title'); });
     I.bind(document);
-    ui.settings({
-      quality: this.quality, volume: audio.volume,
-      onQuality: (q) => {
-        saveQuality(q);
-        const u = new URL(location.href);
-        if (!u.searchParams.has('quality')) { location.reload(); return; }   // reload keeps embedded pages working
-        u.searchParams.delete('quality');
-        location.replace(u);
-      },
-      onVolume: (v) => audio.setVolume(v),
-    });
+    ui.settings({ volume: audio.volume, onVolume: (v) => audio.setVolume(v) });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { if (this.sceneName === 'drive') this.setPaused(true); audio.suspend(); } else if (!this.paused) audio.resume();
+      if (document.hidden) { if (this.sceneName === 'drive' && !this.map.open) this.setPaused(true); audio.suspend(); } else if (!this.paused) audio.resume();
     });
+  }
+
+  openMap() {
+    this.paused = true;
+    this.input.releaseAll();
+    this.ui.screen('map');
+    this.map.show(this.view.pos, this.vcam.heading());
+  }
+
+  closeMap() {
+    this.map.hide();
+    this.paused = false;
+    this.ui.screen('drive');
   }
 
   setPaused(p) {

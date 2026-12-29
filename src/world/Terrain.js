@@ -112,7 +112,7 @@ export class Terrain {
           layer( p * 0.21, 0.0, soil, a, n );
           layer( p * 0.30, 1.0, veg * ( 1.0 - g ), a, n );
           layer( p * 0.34, 2.0, veg * g, a, n );
-          a *= 1.0 + 0.55 * veg;
+          a *= 1.45 + 0.45 * veg;
           // rock is projected from the sides so cliffs do not stretch
           vec3 rn = vec3( 0.0 ); vec3 bw = pow( abs( N ), vec3( 5.0 ) ); bw /= bw.x + bw.y + bw.z;
           float rs = 0.085;
